@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Location Types{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Location Types</h1>
+    <p class="page-subtitle">{{ total }} active location types found</p>
+  </div>
+  <form class="search-form" method="GET" action="{{ url_for('location.locationtypes') }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID or email..." class="search-input" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search %}<a href="{{ url_for('location.locationtypes') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Location Type</th>
+        <th>Code</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in locationtype_list %}
+      <tr>
+        <td class="td-num">{{ (page - 1) * 10 + loop.index }}</td>
+        <td><span class="mono">{{ u.ID }}</span></td>
+        <td class="td-muted">{{ u.NAME or "—" }}</td>
+        <td>
+            <a href="javascript:void(0);" onclick="editLocationType('{{ u.ID }}')">
+              <i class="fa fa-edit"></i>
+            </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="td-empty">No location types found{% if search %} for "{{ search }}"{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button class="btn btn-primary" style="margin: 10px;" onclick="AddLocationType()">Add New Location Type</button>
+</div>
+
+<div class="modal fade" id="editLocationTypeModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editLocationTypeForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Location Type</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label>Location Type Code</label>
+                        <input type="text" class="form-control" id="location_type_code" name="location_type_code" readonly>
+                        <span style="color:red;display:none" class="" id="location_type_codeerr">Please enter location type code</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Location Type Name</label>
+                        <input type="text" class="form-control" id="location_type_name" name="location_type_name">
+                        <span style="color:red;display:none" class="" id="location_type_nameerr">Please enter location type name</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select class="form-select" id="status" name="status">
+                          <option value="">--Select--</option>
+                          <option value="A">Active</option>
+                          <option value="IA">In Active</option>
+                        </select>
+                        <span style="color:red;display:none" class="" id="statuserr">Please select status</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <input type="hidden" id="action" name="action">
+                    <button type="submit" class="btn btn-primary" id="actionName">Update</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('location.locationtypes', page=page-1, q=search) }}" class="page-btn">&larr; Prev</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">&larr; Prev</span>
+  {% endif %}
+
+  {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+    <a href="{{ url_for('location.locationtypes', page=p, q=search) }}"
+       class="page-btn {% if p == page %}page-btn-active{% endif %}">{{ p }}</a>
+  {% endfor %}
+
+  {% if page < total_pages %}
+    <a href="{{ url_for('location.locationtypes', page=page+1, q=search) }}" class="page-btn">Next &rarr;</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">Next &rarr;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

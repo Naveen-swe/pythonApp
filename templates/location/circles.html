@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Circles{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Circles</h1>
+    <p class="page-subtitle">{{ total }} active circles found</p>
+  </div>
+  <form class="search-form" method="GET" action="{{ url_for('location.circles') }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID or email..." class="search-input" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search %}<a href="{{ url_for('location.circles') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>S.No</th>    
+        <th>District Name</th> 
+        <th>Circle Name</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in circles_list %}
+      <tr>
+        <td class="td-num">{{ (page - 1) * 10 + loop.index }}</td>
+        <td><span class="mono">{{ u.DISTRICT_NAME }}</span></td>
+        <td class="td-muted">{{ u.CIRCLE_NAME }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="td-empty">No circles found{% if search %} for "{{ search }}"{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button class="btn btn-primary" style="margin: 10px;" onclick="AddCircle('{{ MaxCircleId + 1 }}')">Add New Circle</button>
+</div>
+
+<div class="modal fade" id="editCircleModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editCircleForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Add Circle</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    
+                    <div class="mb-3">
+                        <label>District Code</label>
+                        <select class="form-control" id="district_code" name="district_code">
+                            <option value="">select District</option>
+                            {% for u in districts %}
+                                <option value="{{ u.DISTRICT_CODE }}">{{u.NAME}}</option>
+                            {% endfor %}
+                        </select>
+                        <span style="color:red;display:none" class="" id="district_codeerr">Please select district</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Circle Code</label>
+                        <input type="text" class="form-control" id="circle_code" name="circle_code" readonly>
+                        <span style="color:red;display:none" class="" id="circle_codeerr">Please enter circle code</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Circle Name</label>
+                        <input type="text" class="form-control" id="circle_name" name="circle_name">
+                        <span style="color:red;display:none" class="" id="circle_nameerr">Please enter circle name</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('location.circles', page=page-1, q=search) }}" class="page-btn">&larr; Prev</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">&larr; Prev</span>
+  {% endif %}
+
+  {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+    <a href="{{ url_for('location.circles', page=p, q=search) }}"
+       class="page-btn {% if p == page %}page-btn-active{% endif %}">{{ p }}</a>
+  {% endfor %}
+
+  {% if page < total_pages %}
+    <a href="{{ url_for('location.circles', page=page+1, q=search) }}" class="page-btn">Next &rarr;</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">Next &rarr;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

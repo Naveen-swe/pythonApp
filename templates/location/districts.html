@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block title %}Districts{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Districts</h1>
+    <p class="page-subtitle">{{ total }} active districts found</p>
+  </div>
+  <form class="search-form" method="GET" action="{{ url_for('location.districts') }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name or district code..." class="search-input" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search %}<a href="{{ url_for('location.districts') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>District Code</th> 
+        <th>Name</th>    
+        <th>State</th> 
+        <th>Zone</th> 
+        <th>District Type</th> 
+        <th>Status</th> 
+        <th>Action</th> 
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in districts_list %}
+      <tr>
+        <td class="td-num">{{ (page - 1) * 10 + loop.index }}</td>
+        <td><span class="mono">{{ u.DISTRICT_CODE }}</span></td>
+        <td>{{ u.NAME }}</td>
+        <td>{{ u.STATE }}</td>
+        <td>{{ u.ZONE_NAME }}</td>
+        <td>{{ u.DISTRICT_TYPE }}</td>
+        <td>
+          {% if u.STATUS == 'A' %}
+            <span class="status-pill status-active">Active</span>
+          {% else %}
+            <span class="status-pill status-inactive">Inactive</span>
+          {% endif %}
+        </td>
+        <td>
+            <a href="javascript:void(0);" onclick="editDistrict('{{ u.DISTRICT_CODE }}')">
+              <i class="fa fa-edit"></i>
+            </a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="td-empty">No districts found{% if search %} for "{{ search }}"{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="modal fade" id="editDistrictModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="editDistrictForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit District</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <div class="mb-3">
+                        <label>District Code</label>
+                        <input type="text" class="form-control" id="district_code" name="district_code">
+                        <span style="color:red;display:none" class="" id="district_codeerr">Please enter district code</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>District Name</label>
+                        <input type="text" class="form-control" id="district_name" name="district_name">
+                        <span style="color:red;display:none" class="" id="district_nameerr">Please enter district name</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>State</label>
+                        <input type="text" class="form-control" id="state" name="state">
+                        <span style="color:red;display:none" class="" id="stateerr">Please enter state</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Zone</label>
+                        <select class="form-select" id="zone" name="zone">
+                          <option value="">--Select--</option>
+                          {% for u in zones %}
+                            <option value="{{ u.ZONE_CODE }}">{{ u.NAME }}</option>
+                          {% endfor %}
+                        </select>
+                        <span style="color:red;display:none" class="" id="zoneerr">Please select zone</span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>District Type</label>
+                         <select class="form-select" id="district_type" name="district_type">
+                            <option value="">--Select--</option>
+                            <option value="Excise District">Excise District</option>
+                            <option value="Revenue District">Revenue District</option>
+                        </select>
+                        <span style="color:red;display:none" class="" id="district_typeerr">Please select district type </span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select class="form-select" id="status" name="status">
+                          <option value="">--Select--</option>
+                          <option value="A">Active</option>
+                          <option value="IA">In Active</option>
+                        </select>
+                        <span style="color:red;display:none" class="" id="statuserr">Please select status</span>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Update</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('location.districts', page=page-1, q=search) }}" class="page-btn">&larr; Prev</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">&larr; Prev</span>
+  {% endif %}
+
+  {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+    <a href="{{ url_for('location.districts', page=p, q=search) }}"
+       class="page-btn {% if p == page %}page-btn-active{% endif %}">{{ p }}</a>
+  {% endfor %}
+
+  {% if page < total_pages %}
+    <a href="{{ url_for('location.districts', page=page+1, q=search) }}" class="page-btn">Next &rarr;</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">Next &rarr;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

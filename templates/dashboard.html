@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <h1 class="page-title">My Profile</h1>
+  <p class="page-subtitle">Your account details fetched from the database</p>
+</div>
+
+{% set full_name = [user.FIRST_NAME, user.MIDDLE_NAME, user.LAST_NAME] | select | join(' ') %}
+
+<div class="profile-card">
+  <div class="profile-avatar">{{ (full_name or user.ID)[0] | upper }}</div>
+  <div class="profile-info">
+    <h2>{{ full_name or "—" }}</h2>
+    <div class="profile-badges">
+      <span class="badge badge-purple">{{ user.ID }}</span>
+      {% if user.role_name %}<span class="badge badge-blue">{{ user.role_name }}</span>{% endif %}
+      {% if user.STATUS == 'A' %}<span class="badge badge-green">Active</span>
+      {% else %}<span class="badge badge-red">Inactive</span>{% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="details-grid">
+  <div class="detail-item">
+    <span class="detail-label">User ID</span>
+    <span class="detail-value mono">{{ user.ID }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">First Name</span>
+    <span class="detail-value">{{ user.FIRST_NAME or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Middle Name</span>
+    <span class="detail-value">{{ user.MIDDLE_NAME or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Last Name</span>
+    <span class="detail-value">{{ user.LAST_NAME or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Email</span>
+    <span class="detail-value">{{ user.EMAIL_ID or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Mobile</span>
+    <span class="detail-value">{{ user.MOBILE_NUMBER or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Role / Designation</span>
+    <span class="detail-value">{{ user.role_name or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Location Type</span>
+    <span class="detail-value">{{ user.LOC_TYPE or "—" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Status</span>
+    <span class="detail-value">{{ "Active" if user.STATUS == "A" else "Inactive" }}</span>
+  </div>
+  <div class="detail-item">
+    <span class="detail-label">Created On</span>
+    <span class="detail-value">{{ user.CREATED_ON.strftime("%d %b %Y, %I:%M %p") if user.CREATED_ON else "—" }}</span>
+  </div>
+</div>
+{% endblock %}

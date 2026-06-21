@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+{% block title %}Locations{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Locations</h1>
+    <p class="page-subtitle">{{ total }} active locations found</p>
+  </div>
+  <form class="search-form" method="GET" action="{{ url_for('location.index') }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID or email..." class="search-input" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search %}<a href="{{ url_for('location.index') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>S.No</th>
+        <th>Location Code</th>
+        <th>Name</th>
+        <th>Address1</th>
+        <th>Address2</th>
+        <th>City</th>
+        <th>Location Type</th>
+        <th>District</th>
+        <th>Status</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in location_list %}
+      <tr>
+        <td class="td-num">{{ (page - 1) * 10 + loop.index }}</td>
+        <td><span class="mono">{{ u.LOCATION_CODE }}</span></td>
+        <td class="td-muted">{{ u.NAME }}</td>
+        <td class="td-muted">{{ u.ADDRESS1 }}</td>
+        <td class="td-muted">{{ u.ADDRESS2 }}</td>
+        <td class="td-muted">{{ u.CITY }}</td>
+        <td class="td-muted">{{ u.LOCATION_TYPE_NAME }}</td>
+        <td class="td-muted">{{ u.DISTRICT_NAME }}</td>
+        <td class="td-muted">
+            <button class="btn btn-sm {% if u.STATUS == 'A' %}btn-success{% else %}btn-danger{% endif %}" onclick="updateStatus('{{ u.LOCATION_CODE }}', '{{ u.STATUS }}')"> {{ 'Active' if u.STATUS == 'A' else 'Inactive' }}</button>
+        </td>
+        <td class="td-actions">
+          <button class="btn btn-sm btn-primary" onclick="editLocation('{{ u.LOCATION_CODE }}')">Edit</button>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="10" class="td-empty">No locations found{% if search %} for "{{ search }}"{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <button class="btn btn-primary" style="margin: 10px;" onclick="AddLocation()">Add New Location</button>
+</div>
+
+<div class="modal fade" id="editLocationModal" tabindex="-1">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <form id="editLocationForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Location</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="row">
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Location ID</label>
+                            <input type="text" class="form-control" id="location_id" name="location_id" readonly>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Location Type</label>
+                            <input type="text" class="form-control" id="location_type" name="location_type" readonly>
+                            <input type="hidden" id="location_type_id" name="location_type_id">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Location Name</label>
+                            <input type="text" class="form-control" id="location_name" name="location_name">
+                            <small class="text-danger d-none" id="location_nameerr">Please enter location name</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Address 1</label>
+                            <input type="text" class="form-control" id="address1" name="address1">
+                            <small class="text-danger d-none" id="address1err">Please enter address1</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Address 2</label>
+                            <input type="text" class="form-control" id="address2" name="address2">
+                            <small class="text-danger d-none" id="address2err">Please enter address2</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">PIN Code</label>
+                            <input type="text" class="form-control" id="pin" name="pin">
+                            <small class="text-danger d-none" id="pinerr">Please enter pin</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">City</label>
+                            <input type="text" class="form-control" id="city" name="city">
+                            <small class="text-danger d-none" id="cityerr">Please enter city</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">District</label>
+                            <input type="text" class="form-control" id="district" name="district">
+                            <input type="hidden" id="district_id" name="district_id">
+                            <small class="text-danger d-none" id="districterr">Please enter district</small>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" id="phone" name="phone">
+                            <small class="text-danger d-none" id="phoneerr">Please enter phone number</small>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('location.index', page=page-1, q=search) }}" class="page-btn">&larr; Prev</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">&larr; Prev</span>
+  {% endif %}
+
+  {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+    <a href="{{ url_for('location.index', page=p, q=search) }}"
+       class="page-btn {% if p == page %}page-btn-active{% endif %}">{{ p }}</a>
+  {% endfor %}
+
+  {% if page < total_pages %}
+    <a href="{{ url_for('location.index', page=page+1, q=search) }}" class="page-btn">Next &rarr;</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">Next &rarr;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
+

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1 class="page-title">Users</h1>
+    <p class="page-subtitle">{{ total }} active users found</p>
+  </div>
+  <form class="search-form" method="GET" action="{{ url_for('users.users') }}">
+    <input type="text" name="q" value="{{ search }}" placeholder="Search by name, ID or email..." class="search-input" />
+    <button type="submit" class="btn btn-primary">Search</button>
+    {% if search %}<a href="{{ url_for('users.users') }}" class="btn btn-outline">Clear</a>{% endif %}
+  </form>
+</div>
+
+<div class="table-wrapper">
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>User ID</th>
+        <th>Name</th>
+        <th>Role / Designation</th>
+        <th>Email</th>
+        <th>Mobile</th>
+        <th>Status</th>
+        <th>Created On</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in user_list %}
+      {% set row_name = [u.FIRST_NAME, u.MIDDLE_NAME, u.LAST_NAME] | select | join(' ') %}
+      <tr>
+        <td class="td-num">{{ (page - 1) * 10 + loop.index }}</td>
+        <td><span class="mono">{{ u.ID }}</span></td>
+        <td>
+          <div class="user-cell">
+            <div class="table-avatar">{{ (row_name or u.ID)[0] | upper }}</div>
+            <span>{{ row_name or "—" }}</span>
+          </div>
+        </td>
+        <td>{{ u.role_name or "—" }}</td>
+        <td class="td-muted">{{ u.EMAIL_ID or "—" }}</td>
+        <td class="td-muted">{{ u.MOBILE_NUMBER or "—" }}</td>
+        <td>
+          {% if u.STATUS == 'A' %}
+            <span class="status-pill status-active">Active</span>
+          {% else %}
+            <span class="status-pill status-inactive">Inactive</span>
+          {% endif %}
+        </td>
+        <td class="td-muted">{{ u.CREATED_ON.strftime("%d %b %Y") if u.CREATED_ON else "—" }}</td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8" class="td-empty">No users found{% if search %} for "{{ search }}"{% endif %}.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if total_pages > 1 %}
+<div class="pagination">
+  {% if page > 1 %}
+    <a href="{{ url_for('users.users', page=page-1, q=search) }}" class="page-btn">&larr; Prev</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">&larr; Prev</span>
+  {% endif %}
+
+  {% for p in range([1, page-2]|max, [total_pages+1, page+3]|min) %}
+    <a href="{{ url_for('users.users', page=p, q=search) }}"
+       class="page-btn {% if p == page %}page-btn-active{% endif %}">{{ p }}</a>
+  {% endfor %}
+
+  {% if page < total_pages %}
+    <a href="{{ url_for('users.users', page=page+1, q=search) }}" class="page-btn">Next &rarr;</a>
+  {% else %}
+    <span class="page-btn page-btn-disabled">Next &rarr;</span>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}
